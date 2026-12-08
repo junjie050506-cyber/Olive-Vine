@@ -1,0 +1,6 @@
+{
+  "name": "Olive & Vine Psychological Solutions",
+  "description": "Evidence-based, compassionate psychotherapy for individuals, couples, and families in a calm, restorative sanctuary.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
