@@ -52,6 +52,9 @@ const ArticlesPage = lazy(() =>
 const ApproachPage = lazy(() =>
   import('./pages/ApproachPage').then((m) => ({ default: m.ApproachPage }))
 );
+const CalmSpacePage = lazy(() =>
+  import('./pages/CalmSpacePage').then((m) => ({ default: m.CalmSpacePage }))
+);
 
 export type { PageId, ArticleItem };
 
@@ -77,6 +80,7 @@ export default function App() {
   const [attachmentNames, setAttachmentNames] = useState<string[]>([]);
   const [bookingSuccess, setBookingSuccess] = useState(false);
   const [bookingError, setBookingError] = useState('');
+  const [isSubmittingContact, setIsSubmittingContact] = useState(false);
 
   // Footer newsletter state
   const [newsletterEmail, setNewsletterEmail] = useState('');
@@ -245,6 +249,7 @@ export default function App() {
       void import('./pages/ServicesPage');
       void import('./pages/ApproachPage');
       void import('./pages/ArticlesPage');
+      void import('./pages/CalmSpacePage');
       void import('./pages/ContactPage');
       void import('./components/modals/BreathingModal');
       void import('./components/modals/MoodCheckIn');
@@ -308,7 +313,15 @@ export default function App() {
   useEffect(() => {
     const handleHashChange = () => {
       const hash = window.location.hash.replace('#', '') as PageId;
-      const validPages: PageId[] = ['home', 'about', 'services', 'approach', 'news', 'contact'];
+      const validPages: PageId[] = [
+        'home',
+        'about',
+        'services',
+        'approach',
+        'news',
+        'calm-space',
+        'contact',
+      ];
       if (validPages.includes(hash)) {
         setCurrentPage(hash);
         setSelectedArticle(null);
@@ -734,16 +747,64 @@ export default function App() {
     resetBookingFields();
   };
 
-  const handleDirectContactSubmit = (e: React.FormEvent) => {
+  const handleDirectContactSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!isEmailValid(formEmail)) return;
-    clearBookingTimer();
-    setBookingSuccess(true);
-    bookingTimerRef.current = window.setTimeout(() => {
-      bookingTimerRef.current = null;
-      setBookingSuccess(false);
-      resetBookingFields();
-    }, 4500);
+    if (!isEmailValid(formEmail)) {
+      setBookingError('Please enter a valid email address.');
+      return;
+    }
+    if (isSubmittingContact) return;
+
+    setBookingError('');
+    setIsSubmittingContact(true);
+
+    try {
+      const response = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({
+          access_key: '91b3c59f-f0b0-4b4d-ab44-51bb91e61409',
+          subject: `New Appointment Inquiry — ${formService || 'Olive & Vine'}`,
+          from_name: 'Olive & Vine Psychological Solutions',
+          name: formName.trim() || 'Website Visitor',
+          email: formEmail.trim(),
+          phone: formPhone.trim() || 'Not provided',
+          'Interested In': formService || 'Individual Psychotherapy',
+          preferred_date: formDate || 'Flexible / Not specified',
+          message: formMessage.trim() || 'Appointment inquiry submitted via website.',
+          ...(attachmentNames.length > 0
+            ? { attachments: attachmentNames.join(', ') }
+            : {}),
+          botcheck: false,
+        }),
+      });
+
+      const data = await response.json().catch(() => null);
+      if (!response.ok || !data?.success) {
+        setBookingError(
+          data?.message ||
+            'Unable to send your inquiry right now. Please try again or reach us via WhatsApp.'
+        );
+        return;
+      }
+
+      clearBookingTimer();
+      setBookingSuccess(true);
+      bookingTimerRef.current = window.setTimeout(() => {
+        bookingTimerRef.current = null;
+        setBookingSuccess(false);
+        resetBookingFields();
+      }, 4500);
+    } catch {
+      setBookingError(
+        'Network error while sending your inquiry. Please try again or reach us via WhatsApp.'
+      );
+    } finally {
+      setIsSubmittingContact(false);
+    }
   };
 
   const scrollToStorySection = (sectionId: string) => {
@@ -771,7 +832,7 @@ export default function App() {
     }
   };
 
-  const renderPageView = (page: PageId, article: ArticleItem | null) => (
+  const renderPageView = (page: PageId, article: ArticleItem | null, isOutgoing = false) => (
     <>
       {page === 'home' && (
         <HomePage
@@ -833,11 +894,20 @@ export default function App() {
           onNavigateContact={() => navigateTo('contact')}
         />
       )}
+      {page === 'calm-space' && (
+        <CalmSpacePage
+          isActiveView={!isOutgoing}
+          onNavigateHome={() => navigateTo('home')}
+          onNavigateContact={() => navigateTo('contact')}
+        />
+      )}
       {page === 'contact' && (
         <ContactPage
           whatsappUrl={WHATSAPP_URL}
           weeklyHours={WEEKLY_HOURS}
           bookingSuccess={bookingSuccess}
+          bookingError={bookingError}
+          isSubmitting={isSubmittingContact}
           formName={formName}
           setFormName={setFormName}
           formEmail={formEmail}
@@ -861,6 +931,7 @@ export default function App() {
   );
 
   const hideChapterRail =
+    currentPage === 'calm-space' ||
     (currentPage === 'services' && activeStoryChapter === 'services-plans') ||
     (currentPage === 'about' && activeStoryChapter === 'about-focus');
 
@@ -966,7 +1037,23 @@ export default function App() {
           <AmbientSanctuaryShader />
         </Suspense>
       )}
-      <PageWatercolorBackdrop />
+      <PageWatercolorBackdrop
+        src={
+          currentPage === 'home'
+            ? '/assets/aistudio/image_8e4d25c3.png'
+            : currentPage === 'about'
+              ? '/assets/aistudio/page_design_for_About_page_b0c01816.webp'
+              : currentPage === 'services'
+                ? '/assets/aistudio/page_design_for_Thararpy_Services_page_67ee5173.webp'
+                : currentPage === 'approach'
+                  ? '/assets/aistudio/page_design_for_Approuch_page_fb6eea5c.webp'
+                  : currentPage === 'news'
+                    ? '/assets/aistudio/page_design_for_Article_page_63db7cb2.webp'
+                    : currentPage === 'contact'
+                      ? '/assets/aistudio/page_design_for_Appointment_page_d7603471.webp'
+                      : '/assets/aistudio/image_90c31e44.png'
+        }
+      />
       <StudioExperienceFx routeKey={`${currentPage}-${selectedArticle?.id ?? 'index'}-${selectedNewsCategory}`} />
       <div
         ref={ambientLayerRef}
@@ -1022,7 +1109,7 @@ export default function App() {
               className="w-full"
               style={{ transform: `translate3d(0, -${outgoingView.scrollY}px, 0)` }}
             >
-              {renderPageView(outgoingView.page, outgoingView.article)}
+              {renderPageView(outgoingView.page, outgoingView.article, true)}
             </div>
           </div>
         </div>
@@ -1098,36 +1185,39 @@ export default function App() {
 
       <Suspense fallback={null}>
         <BreathingModal
-          isOpen={breathingOpen}
+          isOpen={breathingOpen && currentPage !== 'calm-space'}
           onClose={() => setBreathingOpen(false)}
           onScheduleAfterBreath={() => navigateTo('contact')}
         />
       </Suspense>
 
       <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2.5 sm:gap-3">
-        <button
-          type="button"
-          onClick={() => setBreathingOpen(true)}
-          aria-label="Open The Calm Space breathing sanctuary"
-          className="group flex items-center justify-center bg-[#F4F1E8]/95 hover:bg-[#EFEAF6] border border-[#D4AF5A]/65 text-[#556B3F] hover:text-[#6A3B6E] p-4 rounded-full shadow-[0_10px_24px_rgba(27,34,22,0.18)] transition-all duration-300 hover:scale-105 cursor-pointer"
-        >
-          <span className="max-w-0 overflow-hidden whitespace-nowrap text-xs font-extrabold uppercase tracking-wider group-hover:max-w-[130px] group-hover:pl-1.5 group-hover:mr-2.5 transition-all duration-300">
-            Calm Space
-          </span>
-          <Wind className="w-6 h-6 shrink-0" />
-        </button>
+        {currentPage !== 'calm-space' && (
+          <button
+            type="button"
+            onClick={() => setBreathingOpen(true)}
+            aria-label="Open The Calm Space breathing sanctuary"
+            className="group flex items-center justify-center bg-[#F4F1E8]/95 hover:bg-[#EFEAF6] border border-[#D4AF5A]/65 text-[#556B3F] hover:text-[#6A3B6E] p-4 rounded-full shadow-[0_10px_24px_rgba(27,34,22,0.18)] transition-all duration-300 hover:scale-105 cursor-pointer"
+          >
+            <span className="max-w-0 overflow-hidden whitespace-nowrap text-xs font-extrabold uppercase tracking-wider group-hover:max-w-[130px] group-hover:pl-1.5 group-hover:mr-2.5 transition-all duration-300">
+              Calm Space
+            </span>
+            <Wind className="w-6 h-6 shrink-0" />
+          </button>
+        )}
 
         <AmbientAudioPlayer />
 
         <a
-          href={WHATSAPP_URL}
+          href="https://api.whatsapp.com/send?phone=60143307703"
           target="_blank"
           rel="noopener noreferrer"
+          title="WhatsApp"
           aria-label="Message us on WhatsApp"
           className="group flex items-center justify-center bg-[#556B3F] hover:bg-[#6D5486] text-[#F9F6EB] border border-[#C8B6DA]/40 p-3.5 rounded-full shadow-[0_10px_24px_rgba(27,34,22,0.28)] hover:shadow-[0_12px_28px_rgba(109,84,134,0.34)] transition-all duration-300 hover:scale-105"
         >
-          <span className="max-w-0 overflow-hidden whitespace-nowrap text-xs font-extrabold uppercase tracking-wider group-hover:max-w-[140px] group-hover:pl-2 group-hover:mr-3 transition-all duration-300">
-            WhatsApp Us
+          <span className="max-w-0 overflow-hidden whitespace-nowrap text-xs font-extrabold uppercase tracking-wider group-hover:max-w-[120px] group-hover:pl-2 group-hover:mr-3 transition-all duration-300">
+            WhatsApp
           </span>
           <svg className="w-7 h-7 fill-current shrink-0" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
             <path d="M16.004 3.2c-7.068 0-12.8 5.732-12.8 12.8 0 2.258.59 4.462 1.71 6.404L3.2 28.8l6.56-1.692a12.74 12.74 0 0 0 6.244 1.624h.006c7.066 0 12.79-5.732 12.79-12.8 0-3.42-1.332-6.636-3.75-9.054A12.715 12.715 0 0 0 16.004 3.2zm0 23.384h-.004a10.61 10.61 0 0 1-5.41-1.482l-.388-.23-3.892 1.004 1.038-3.794-.252-.402a10.59 10.59 0 0 1-1.63-5.68c0-5.868 4.774-10.642 10.644-10.642 2.842 0 5.514 1.108 7.524 3.118a10.573 10.573 0 0 1 3.116 7.526c0 5.87-4.776 10.582-10.746 10.582zm5.838-7.972c-.32-.16-1.892-.934-2.186-1.04-.292-.106-.506-.16-.72.16-.212.32-.826 1.04-1.012 1.252-.186.214-.374.24-.694.08-.32-.16-1.35-.498-2.572-1.586-.95-.848-1.592-1.894-1.778-2.214-.186-.32-.02-.492.14-.652.144-.144.32-.374.48-.56.16-.186.212-.32.32-.534.106-.212.054-.4-.026-.56-.08-.16-.72-1.732-.986-2.372-.26-.624-.526-.538-.72-.548l-.612-.01c-.214 0-.56.08-.854.4-.292.32-1.12 1.094-1.12 2.666s1.146 3.092 1.306 3.306c.16.212 2.256 3.444 5.466 4.83.764.33 1.36.526 1.824.674.766.244 1.464.21 2.016.128.614-.092 1.892-.774 2.16-1.52.266-.746.266-1.386.186-1.52-.08-.134-.294-.214-.614-.374z" />

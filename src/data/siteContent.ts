@@ -6,7 +6,7 @@ import article04MindfulnessImg from '../assets/images/article_04_mindfulness_mat
 import couplesArticleImg from '../assets/images/therapy_couples_connection.jpg';
 import sanctuaryArticleImg from '../assets/images/therapy_life_transitions_group.jpg';
 
-export const WHATSAPP_URL = 'https://wa.me/601119323307';
+export const WHATSAPP_URL = 'https://api.whatsapp.com/send?phone=60143307703';
 
 export const PAGE_CHAPTERS: Record<PageId, { id: string; label: string }[]> = {
   home: [
@@ -45,6 +45,10 @@ export const PAGE_CHAPTERS: Record<PageId, { id: string; label: string }[]> = {
     { id: 'news-trending', label: '03 Trending' },
     { id: 'news-insights', label: '04 Published' },
     { id: 'contact', label: '05 Connect' },
+  ],
+  'calm-space': [
+    { id: 'calm-space-stage', label: '01 Calm Space' },
+    { id: 'contact', label: '02 Connect' },
   ],
   contact: [
     { id: 'contact-hours', label: '01 Reach Out' },

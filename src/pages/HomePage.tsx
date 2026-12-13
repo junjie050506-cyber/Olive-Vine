@@ -152,8 +152,6 @@ export const HomePage: React.FC<HomePageProps> = ({
             </button>
           </div>
 
-          <div className="w-12 h-12 rounded-full border-[5px] border-[#C8B6DA] my-4 ml-16 shadow-[0_0_24px_rgba(200,182,218,0.45)]" />
-
           <div className="flex flex-col items-center gap-3">
             <div className="w-[1px] h-8 bg-[#C6B89A]" />
             <span

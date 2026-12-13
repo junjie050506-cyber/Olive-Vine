@@ -22,7 +22,6 @@ import {
 import { useViewportVideo } from '../hooks/useViewportVideo';
 import founderHeroVideo from '../assets/videos/founder_lalitha_hero.mp4';
 import collaborativeSessionImg from '../assets/images/services_collaborative_session.jpg';
-import faqConsultationImg from '../assets/images/faq_therapy_consultation.jpg';
 import transitionsGroupImg from '../assets/images/therapy_life_transitions_group.jpg';
 import familyDialogueImg from '../assets/images/therapy_family_dialogue.jpg';
 import couplesConnectionImg from '../assets/images/therapy_couples_connection.jpg';
@@ -99,64 +98,6 @@ const CLINICAL_FOCUS_CARDS: FocusCard[] = [
   },
 ];
 
-/** Hand-drawn watercolor botanical grapevine tendril motif paired with OliveBranchSvg. */
-const VineSprigSvg: React.FC<{ className?: string }> = ({ className = '' }) => (
-  <svg
-    viewBox="0 0 140 120"
-    fill="none"
-    aria-hidden="true"
-    className={`select-none ${className}`}
-  >
-    <path
-      d="M12 104C22 72 44 46 78 36C96 30 112 24 128 16"
-      stroke="#6C7D4C"
-      strokeWidth="2.1"
-      strokeLinecap="round"
-    />
-    <path
-      d="M78 36C85 24 96 18 92 10C88 4 79 9 83 16"
-      stroke="#849860"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-    />
-    <path
-      d="M42 64C29 64 20 55 24 44C28 34 40 34 44 45C46 52 46 59 42 64Z"
-      fill="#A8BA7A"
-      fillOpacity="0.82"
-      stroke="#6C7D4C"
-      strokeWidth="1.1"
-    />
-    <path
-      d="M66 42C55 34 54 19 64 14C74 10 83 18 79 29C77 35 72 40 66 42Z"
-      fill="#95AA68"
-      fillOpacity="0.86"
-      stroke="#5E7042"
-      strokeWidth="1.1"
-    />
-    <path
-      d="M96 34C102 22 117 20 124 29C130 37 123 48 112 46C105 45 99 40 96 34Z"
-      fill="#B8C88B"
-      fillOpacity="0.85"
-      stroke="#6C7D4C"
-      strokeWidth="1.1"
-    />
-    <path
-      d="M36 78C46 84 48 97 39 102C30 107 20 100 22 90C24 83 30 80 36 78Z"
-      fill="#9FB372"
-      fillOpacity="0.78"
-      stroke="#6C7D4C"
-      strokeWidth="1.1"
-    />
-    <path
-      d="M116 21C124 21 131 15 127 9C123 4 117 9 120 14"
-      stroke="#8E72AB"
-      strokeOpacity="0.7"
-      strokeWidth="1.4"
-      strokeLinecap="round"
-    />
-  </svg>
-);
-
 export const AboutPage: React.FC<AboutPageProps> = ({ onNavigateContact }) => {
   const [focusIdx, setFocusIdx] = useState(0);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
@@ -230,11 +171,6 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigateContact }) => {
                 className="hidden lg:block pointer-events-none absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-[#24301B]/95 via-[#24301B]/65 to-transparent"
               />
             </div>
-
-            <OliveBranchSvg
-              tone="olive"
-              className="pointer-events-none absolute -top-6 -left-6 w-40 opacity-20 rotate-12"
-            />
 
             <div className="relative z-10 p-7 sm:p-11 lg:px-14 lg:py-12">
               <div className="max-w-2xl pt-1 lg:pt-4 pb-8 lg:pb-11">
@@ -321,16 +257,17 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigateContact }) => {
               className="w-64 h-48 -bottom-12 -right-8 opacity-40"
             />
 
-            <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center lg:pr-20">
-              <div data-reveal="diag-bl" className="lg:col-span-5">
+            <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center lg:pr-4">
+              <div data-reveal="diag-bl" className="lg:col-span-6">
                 <EditorialEyebrow
-                  label="Purpose & Vision"
+                  label="Our Story"
                   tone="olive"
                   align="left"
                   className="mb-3"
                 />
                 <h2 className="font-editorial text-3xl sm:text-4xl lg:text-[42px] font-semibold text-[#2D2C28] leading-[1.12] tracking-tight mb-4">
-                  Our <span className="italic text-[#556B3F]">Mission</span>
+                  Rooted in Care,{' '}
+                  <span className="italic text-[#556B3F]">Growing Together</span>
                 </h2>
                 <GoldLeafDivider align="left" className="mb-4" />
                 <div className="space-y-2.5 text-xs sm:text-[13.5px] text-[#4A463F] leading-[1.68] max-w-xl">
@@ -356,7 +293,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigateContact }) => {
                 </div>
               </div>
 
-              <div data-reveal="diag-tr" className="lg:col-span-7">
+              <div data-reveal="diag-tr" className="lg:col-span-6 lg:pl-3">
                 <div className="relative pb-16 sm:pb-24 pl-2 sm:pl-4">
                   {/* SVG Clip-Path Definition Matching Reference Organic Silhouette */}
                   <svg width="0" height="0" className="absolute pointer-events-none" aria-hidden="true">
@@ -370,7 +307,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigateContact }) => {
                   {/* Soft Underlying Pastel Organic Pebble Blob w/ Founder Signature Centered Inside */}
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute bottom-0 left-0 w-[64%] sm:w-[58%] h-[78%] flex flex-col justify-end"
+                    className="pointer-events-none absolute bottom-0 left-0 w-[64%] sm:w-[58%] h-[78%]"
                   >
                     <svg
                       viewBox="0 0 320 265"
@@ -382,7 +319,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigateContact }) => {
                         fill="#ECE7F3"
                       />
                     </svg>
-                    <div className="relative z-10 pl-12 sm:pl-16 pr-6 pb-9 sm:pb-12">
+                    <div className="absolute inset-x-0 bottom-[19%] sm:bottom-[21%] z-10 flex flex-col items-center text-center -translate-x-[4%] px-4">
                       <svg
                         viewBox="0 0 180 46"
                         className="w-28 sm:w-32 h-auto text-[#6D5486]/75 mb-1.5"
@@ -407,7 +344,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigateContact }) => {
 
                   {/* Primary Foreground Organic Blob Mask Frame */}
                   <div
-                    className="relative z-10 ml-auto w-[96%] sm:w-[92%]"
+                    className="relative z-10 ml-auto w-[96%] sm:w-[95%]"
                     style={{
                       filter: 'drop-shadow(0 20px 42px rgba(85, 107, 63, 0.16))',
                     }}
@@ -419,9 +356,9 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigateContact }) => {
                       }}
                     >
                       <img
-                        src={faqConsultationImg}
+                        src="/assets/aistudio/therapy_two_women_c0134ab1.jpg"
                         alt="Our Mission — Collaborative psychological care at Olive & Vine"
-                        className="w-full h-full object-cover object-center"
+                        className="w-full h-full object-cover object-[50%_22%]"
                       />
                       <div
                         aria-hidden="true"
@@ -477,9 +414,11 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigateContact }) => {
 
               <div className="lg:col-span-9 grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] gap-6 items-center">
                 <div className="flex items-start gap-3.5">
-                  <OliveBranchSvg
-                    tone="olive"
-                    className="w-20 sm:w-24 shrink-0 -mt-1 -rotate-12 opacity-90"
+                  <img
+                    src="/assets/aistudio/image_10bb5aae_c2146d93.png"
+                    alt=""
+                    aria-hidden="true"
+                    className="w-32 sm:w-40 h-auto shrink-0 -mt-1 object-contain select-none mix-blend-multiply"
                   />
                   <div>
                     <h3 className="font-editorial text-[17px] sm:text-[18px] font-semibold text-[#2D2C28] leading-snug mb-1.5">
@@ -501,7 +440,12 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigateContact }) => {
                 />
 
                 <div className="flex items-start gap-3.5">
-                  <VineSprigSvg className="w-20 sm:w-24 shrink-0 -mt-1 opacity-95" />
+                  <img
+                    src="/assets/aistudio/Single_vine_growing_855e1825_7e81b299.png"
+                    alt=""
+                    aria-hidden="true"
+                    className="w-32 sm:w-40 h-auto shrink-0 -mt-1 object-contain select-none mix-blend-multiply"
+                  />
                   <div>
                     <h3 className="font-editorial text-[17px] sm:text-[18px] font-semibold text-[#2D2C28] leading-snug mb-1.5">
                       The Vine{' '}
@@ -553,7 +497,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigateContact }) => {
               <div className="lg:col-span-8 flex flex-col justify-between gap-5 lg:pr-8">
                 <div>
                   <EditorialEyebrow
-                    label="Our Story"
+                    label="Meet Our Founder"
                     tone="lavender"
                     align="left"
                     className="mb-2"
@@ -562,22 +506,29 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigateContact }) => {
                     data-reveal="diag-tr"
                     className="font-editorial text-2xl sm:text-3xl lg:text-[35px] font-semibold text-[#2D2C28] leading-[1.2] tracking-tight"
                   >
-                    Rooted in Care,{' '}
+                    The Heart Behind{' '}
                     <span className="italic text-[#6A3B6E]">
-                      Growing Together
+                      Olive &amp; Vine
                     </span>
                   </h2>
                 </div>
 
-                <div data-reveal-stagger="radial" className="max-w-2xl">
-                  <p className="text-sm sm:text-[15.5px] text-[#4A463F] leading-[1.8]">
-                    Emotional healing shouldn&apos;t feel cold, rushed, or
-                    distant. We believe psychological care works best when
-                    clinical excellence meets genuine human warmth—an unhurried
-                    space across Malaysia uniting evidence-based therapy,
-                    practical clarity, and culturally attuned support so
-                    individuals, couples, and families can grow stronger every
-                    day.
+                <div data-reveal-stagger="radial" className="max-w-2xl space-y-3.5 text-sm sm:text-[15.5px] text-[#4A463F] leading-[1.75]">
+                  <p>
+                    Lalitha Manoharan is a licensed psychotherapist, positive
+                    psychology coach and founder of Olive &amp; Vine
+                    Psychological Solutions.
+                  </p>
+                  <p>
+                    With over 15 years of professional experience, she is
+                    dedicated to helping individuals, couples and families
+                    navigate emotional challenges, relationship difficulties,
+                    grief and significant life transitions.
+                  </p>
+                  <p>
+                    Her approach combines psychological knowledge, compassion
+                    and personalised care, recognising that every person&apos;s
+                    experiences, circumstances and needs are unique.
                   </p>
                 </div>
 
@@ -768,9 +719,9 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigateContact }) => {
 
             <div data-reveal="diag-tr" className="lg:col-span-8 relative rounded-[24px] overflow-hidden h-[280px] sm:h-[320px] lg:h-[360px] border border-[#D4AF5A]/60 shadow-md">
               <img
-                src={transitionsGroupImg}
-                alt="Mindfulness and collaborative resilience support"
-                className="absolute inset-0 w-full h-full object-cover object-[50%_28%]"
+                src="/assets/aistudio/Coaching_and_training_ce8b8d2b.jpg"
+                alt="Coaching and training workshop circle at Olive & Vine"
+                className="absolute inset-0 w-full h-full object-cover object-[50%_58%]"
               />
               <div className="absolute inset-0 bg-gradient-to-tr from-[#24301B]/35 via-transparent to-transparent" />
             </div>

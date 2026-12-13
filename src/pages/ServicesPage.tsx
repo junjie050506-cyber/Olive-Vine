@@ -13,7 +13,7 @@ import { FaqSection, type FaqItem } from '../components/editorial/FaqSection';
 import { EditorialEyebrow, GoldLeafDivider, OliveBranchSvg, WaveRibbonDivider } from '../components/layout/BotanicalMotifs';
 import { ExpandingPillButton } from '../components/layout/ExpandingPillButton';
 import { useViewportVideo } from '../hooks/useViewportVideo';
-import lavenderVideo from '../assets/videos/lavender video.mp4';
+import servicesHeroVideo from '../assets/videos/lavender video (1).mp4';
 import collaborativeSessionImg from '../assets/images/services_collaborative_session.jpg';
 
 interface ServicesPageProps {
@@ -232,10 +232,10 @@ export const ServicesPage: React.FC<ServicesPageProps> = ({
       >
         <div className="w-full">
           <div className="relative rounded-[28px] overflow-hidden min-h-[540px] flex flex-col justify-between bg-gradient-to-br from-[#2B3720] via-[#344227] to-[#3B2B4E] shadow-[0_24px_60px_rgba(106,59,110,0.2)] border border-[#D4AF5A]/55">
-            {/* Hero Background Video (swap src={lavenderVideo} or replace with <img /> here) */}
+            {/* Hero Background Video */}
             <video
               ref={heroVideoRef}
-              src={lavenderVideo}
+              src={servicesHeroVideo}
               autoPlay
               loop
               muted

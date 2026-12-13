@@ -23,6 +23,8 @@ interface ContactPageProps {
   whatsappUrl: string;
   weeklyHours: WeeklyHourItem[];
   bookingSuccess: boolean;
+  bookingError?: string;
+  isSubmitting?: boolean;
   formName: string;
   setFormName: (v: string) => void;
   formEmail: string;
@@ -46,6 +48,8 @@ export const ContactPage: React.FC<ContactPageProps> = ({
   whatsappUrl,
   weeklyHours,
   bookingSuccess,
+  bookingError = '',
+  isSubmitting = false,
   formName,
   setFormName,
   formEmail,
@@ -116,7 +120,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({
                     rel="noopener noreferrer"
                     className="text-lg sm:text-xl font-bold text-[#1B1B1B] hover:text-[#425430] transition-colors"
                   >
-                    011-1932 3307
+                    +60 14-330 7703
                   </a>
                 </div>
 
@@ -379,19 +383,31 @@ export const ContactPage: React.FC<ContactPageProps> = ({
                         )}
                       </div>
 
+                      {bookingError && (
+                        <div
+                          role="alert"
+                          className="rounded-xl border border-[#B85C5C]/35 bg-[#FFF5F5] px-4 py-2.5 text-xs sm:text-sm font-medium text-[#8C2F2F]"
+                        >
+                          {bookingError}
+                        </div>
+                      )}
+
                       <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
                         <div className="flex items-center gap-3">
                           <ExpandingPillButton
                             type="submit"
-                            label="SUBMIT"
+                            label={isSubmitting ? 'SENDING...' : 'SUBMIT'}
                             variant="olive-deep"
                             size="md"
+                            disabled={isSubmitting}
+                            className={isSubmitting ? 'opacity-70 pointer-events-none' : ''}
                           />
 
                           <button
                             type="button"
                             onClick={onCancel}
-                            className="px-4 py-2.5 rounded-full bg-[#F9F6EB] hover:bg-[#EFEAF6] border border-[#D4AF5A]/65 text-xs font-bold uppercase tracking-wider text-[#4A463F] hover:text-[#6A3B6E] transition-colors cursor-pointer"
+                            disabled={isSubmitting}
+                            className="px-4 py-2.5 rounded-full bg-[#F9F6EB] hover:bg-[#EFEAF6] border border-[#D4AF5A]/65 text-xs font-bold uppercase tracking-wider text-[#4A463F] hover:text-[#6A3B6E] transition-colors cursor-pointer disabled:opacity-50"
                           >
                             CLEAR
                           </button>

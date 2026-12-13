@@ -9,23 +9,44 @@ export const CALM_SPACE_VOICE_CUES = [
   'Session complete.',
 ] as const;
 
+const MALE_VOICE_RE =
+  /\b(david|mark|guy|andrew|brian|christopher|eric|roger|steffan|ryan|george|daniel|alex|fred|thomas|oliver|arthur|james|william|liam|connor|mitchell|prabhat|ravi|sam|wayne|aaron|albert|bruce|ralph|reed|rocko|sandy|shelley|grandpa|junior|male|man)\b/i;
+
+const CALM_FEMALE_PRIORITY_PATTERNS: RegExp[] = [
+  // Top-tier calm, soft, natural female voices (Edge/Windows Natural, macOS, Chrome)
+  /\b(aria|jenny|ava|emma|sonia|libby|natasha|clara|molly|michelle|ana)\b.*natural/i,
+  /natural.*\b(aria|jenny|ava|emma|sonia|libby|natasha|clara|molly|michelle|ana)\b/i,
+  /google uk english female/i,
+  /google us english/i,
+  /\b(samantha|serena|ava|allison|karen|moira|tessa|fiona|kate|victoria|susan|veena|martha|nicky|zoe|chloe)\b/i,
+  /microsoft\s+(zira|hazel|heera|helen|catherine|linda|susan|eva)/i,
+  /\b(female|woman|girl)\b/i,
+];
+
 /**
- * Selects a calm English voice from the browser SpeechSynthesis registry for TTS fallback.
+ * Strictly selects a calm, relaxed female English voice from the browser SpeechSynthesis registry
+ * for fallback when server TTS is unavailable—never picking male voices like David or Andrew.
  */
 export function pickCalmVoice(): SpeechSynthesisVoice | null {
   if (typeof window === 'undefined' || !('speechSynthesis' in window)) return null;
   const voices = window.speechSynthesis.getVoices();
   if (!voices.length) return null;
-  return (
-    voices.find(
-      (v) =>
-        /natural|jenny|aria|samantha|google us english|google uk english female|ava|serena/i.test(
-          v.name
-        ) && /en/i.test(v.lang)
-    ) ||
-    voices.find((v) => /^en(-|_)/i.test(v.lang)) ||
-    voices[0]
-  );
+
+  const englishVoices = voices.filter((v) => /^en([-_]|$)/i.test(v.lang));
+  const pool = englishVoices.length ? englishVoices : voices;
+  const nonMalePool = pool.filter((v) => !MALE_VOICE_RE.test(v.name));
+  const candidatePool = nonMalePool.length ? nonMalePool : pool;
+
+  for (const pattern of CALM_FEMALE_PRIORITY_PATTERNS) {
+    const match = candidatePool.find((v) => pattern.test(v.name));
+    if (match) return match;
+  }
+
+  // Prefer natural non-male English voice before generic fallback
+  const naturalFemale = candidatePool.find((v) => /natural|neural|online/i.test(v.name));
+  if (naturalFemale) return naturalFemale;
+
+  return candidatePool[0] || pool[0] || voices[0];
 }
 
 /**
@@ -139,7 +160,9 @@ export function preloadTherapySpeechCues(phrases: readonly string[]): void {
 }
 
 /**
- * Speaks a calm browser Web Speech API utterance as a fallback when Gemini TTS is unavailable.
+ * Speaks a calm, relaxed female browser Web Speech API utterance as a fallback
+ * when Gemini TTS is unavailable. Waits briefly for browser voices to populate
+ * so Chrome/Windows never falls back to a default male voice on first load.
  */
 export function speakCalmFallback(options: {
   text: string;
@@ -151,7 +174,7 @@ export function speakCalmFallback(options: {
   onEnd?: () => void;
   timerRef: { current: number | null };
 }): void {
-  const { text, rate = 0.94, pitch = 1.02, volume = 0.9, isCurrent, onStart, onEnd, timerRef } =
+  const { text, rate = 0.9, pitch = 1.05, volume = 0.9, isCurrent, onStart, onEnd, timerRef } =
     options;
   if (!isCurrent() || typeof window === 'undefined' || !('speechSynthesis' in window)) {
     if (isCurrent()) onEnd?.();
@@ -167,7 +190,12 @@ export function speakCalmFallback(options: {
     }
     const utterance = new SpeechSynthesisUtterance(text);
     const chosen = pickCalmVoice();
-    if (chosen) utterance.voice = chosen;
+    if (chosen) {
+      utterance.voice = chosen;
+      utterance.lang = chosen.lang;
+    } else {
+      utterance.lang = 'en-US';
+    }
     utterance.rate = rate;
     utterance.pitch = pitch;
     utterance.volume = volume;
@@ -183,10 +211,39 @@ export function speakCalmFallback(options: {
     window.speechSynthesis.speak(utterance);
   };
 
-  if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
-    window.speechSynthesis.cancel();
-    timerRef.current = window.setTimeout(dispatchSpeak, 45);
-  } else {
-    dispatchSpeak();
-  }
+  const runWhenVoicesReady = () => {
+    const existingVoices = window.speechSynthesis.getVoices();
+    if (existingVoices.length > 0) {
+      if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+        window.speechSynthesis.cancel();
+        timerRef.current = window.setTimeout(dispatchSpeak, 45);
+      } else {
+        dispatchSpeak();
+      }
+      return;
+    }
+
+    let settled = false;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      window.speechSynthesis.removeEventListener?.('voiceschanged', finish);
+      if (timerRef.current !== null) {
+        window.clearTimeout(timerRef.current);
+        timerRef.current = null;
+      }
+      if (!isCurrent()) return;
+      if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+        window.speechSynthesis.cancel();
+        timerRef.current = window.setTimeout(dispatchSpeak, 45);
+      } else {
+        dispatchSpeak();
+      }
+    };
+
+    window.speechSynthesis.addEventListener?.('voiceschanged', finish, { once: true });
+    timerRef.current = window.setTimeout(finish, 350);
+  };
+
+  runWhenVoicesReady();
 }

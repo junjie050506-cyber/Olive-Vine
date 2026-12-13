@@ -193,7 +193,7 @@ function pcmToWav(pcmBuffer: Buffer, sampleRate = 24000, channels = 1, bitsPerSa
 }
 
 async function synthesizeTherapySpeech(
-  ai: GoogleGenAI,
+  ttsAi: GoogleGenAI,
   text: string,
   ttsCache: Map<string, Buffer>
 ): Promise<Buffer | null> {
@@ -220,7 +220,7 @@ async function synthesizeTherapySpeech(
 
   for (const model of TTS_MODELS) {
     try {
-      const response = await ai.models.generateContent({
+      const response = await ttsAi.models.generateContent({
         model,
         contents,
         config: {
@@ -236,11 +236,22 @@ async function synthesizeTherapySpeech(
       const inline = response.candidates?.[0]?.content?.parts?.[0]?.inlineData;
       if (!inline?.data) continue;
 
-      const rateMatch = inline.mimeType?.match(/rate=(\d+)/);
-      const sampleRate = rateMatch ? Number(rateMatch[1]) : 24000;
-      const rawPcmBuffer = Buffer.from(inline.data, 'base64');
-      const pcmBuffer = sanitizeTtsPcm(rawPcmBuffer, sampleRate);
-      const wavBuffer = pcmToWav(pcmBuffer, sampleRate);
+      const rawBuffer = Buffer.from(inline.data, 'base64');
+      if (rawBuffer.length <= 44) continue;
+
+      const isAlreadyWav =
+        rawBuffer.subarray(0, 4).toString('ascii') === 'RIFF' &&
+        rawBuffer.subarray(8, 12).toString('ascii') === 'WAVE';
+
+      let wavBuffer: Buffer;
+      if (isAlreadyWav) {
+        wavBuffer = rawBuffer;
+      } else {
+        const rateMatch = inline.mimeType?.match(/rate=(\d+)/);
+        const sampleRate = rateMatch ? Number(rateMatch[1]) : 24000;
+        const pcmBuffer = sanitizeTtsPcm(rawBuffer, sampleRate);
+        wavBuffer = pcmToWav(pcmBuffer, sampleRate);
+      }
 
       if (ttsCache.size >= 36) {
         const oldestKey = ttsCache.keys().next().value;
@@ -313,22 +324,41 @@ function oliveAssistantPlugin(): Plugin {
   const ttsInFlight = new Map<string, Promise<Buffer | null>>();
   let cachedApiKey = '';
   let cachedClient: GoogleGenAI | null = null;
+  let cachedTtsClient: GoogleGenAI | null = null;
+
+  const resolveApiKey = (): string => {
+    const key = (process.env.GEMINI_API_KEY || process.env.API_KEY || '').trim();
+    return key === 'MY_GEMINI_API_KEY' ? '' : key;
+  };
 
   const getGeminiClient = (apiKey: string): GoogleGenAI => {
     if (!cachedClient || cachedApiKey !== apiKey) {
       cachedApiKey = apiKey;
-      cachedClient = new GoogleGenAI({ apiKey });
+      cachedClient = new GoogleGenAI({
+        apiKey,
+        httpOptions: { headers: { 'User-Agent': 'aistudio-build' } },
+      });
+      cachedTtsClient = new GoogleGenAI({
+        apiKey,
+        apiVersion: 'v1beta',
+        httpOptions: { headers: { 'User-Agent': 'aistudio-build' } },
+      });
     }
     return cachedClient;
   };
 
-  const getOrSynthesizeSpeech = (ai: GoogleGenAI, text: string): Promise<Buffer | null> => {
+  const getGeminiTtsClient = (apiKey: string): GoogleGenAI => {
+    getGeminiClient(apiKey);
+    return cachedTtsClient!;
+  };
+
+  const getOrSynthesizeSpeech = (ttsAi: GoogleGenAI, text: string): Promise<Buffer | null> => {
     const normalized = text.trim().slice(0, 650);
     if (!normalized) return Promise.resolve(null);
     const pending = ttsInFlight.get(normalized);
     if (pending) return pending;
 
-    const task = synthesizeTherapySpeech(ai, normalized, ttsCache).finally(() => {
+    const task = synthesizeTherapySpeech(ttsAi, normalized, ttsCache).finally(() => {
       ttsInFlight.delete(normalized);
     });
     ttsInFlight.set(normalized, task);
@@ -336,12 +366,12 @@ function oliveAssistantPlugin(): Plugin {
   };
 
   const warmPrecomputedSpeech = () => {
-    const warmKey = process.env.GEMINI_API_KEY?.trim();
-    if (!warmKey || warmKey === 'MY_GEMINI_API_KEY') return;
-    const warmAi = getGeminiClient(warmKey);
+    const warmKey = resolveApiKey();
+    if (!warmKey) return;
+    const warmTtsAi = getGeminiTtsClient(warmKey);
     void (async () => {
       for (const phrase of [INITIAL_GREETING_SPEECH, ...CALM_SPACE_CUES]) {
-        await getOrSynthesizeSpeech(warmAi, phrase).catch(() => {});
+        await getOrSynthesizeSpeech(warmTtsAi, phrase).catch(() => {});
       }
     })();
   };
@@ -355,15 +385,15 @@ function oliveAssistantPlugin(): Plugin {
       try {
         const parsed = await readJsonBody<{ text?: string }>(req);
         const text = (parsed.text || '').trim();
-        const apiKey = process.env.GEMINI_API_KEY?.trim();
+        const apiKey = resolveApiKey();
 
-        if (!text || !apiKey || apiKey === 'MY_GEMINI_API_KEY') {
+        if (!text || !apiKey) {
           sendJson(req, res, 503, JSON.stringify({ configured: false }));
           return;
         }
 
-        const ai = getGeminiClient(apiKey);
-        const wav = await getOrSynthesizeSpeech(ai, text);
+        const ttsAi = getGeminiTtsClient(apiKey);
+        const wav = await getOrSynthesizeSpeech(ttsAi, text);
         if (!wav) {
           sendJson(req, res, 502, JSON.stringify({ error: 'TTS audio unavailable' }));
           return;
@@ -395,9 +425,9 @@ function oliveAssistantPlugin(): Plugin {
       try {
         const parsed = await readJsonBody<AssistantApiPayload>(req);
         const userMessage = (parsed.message || '').trim();
-        const apiKey = process.env.GEMINI_API_KEY?.trim();
+        const apiKey = resolveApiKey();
 
-        if (!userMessage || !apiKey || apiKey === 'MY_GEMINI_API_KEY') {
+        if (!userMessage || !apiKey) {
           sendJson(req, res, 503, JSON.stringify({ configured: false }));
           return;
         }

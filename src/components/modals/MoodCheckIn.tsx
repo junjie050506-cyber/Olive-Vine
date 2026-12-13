@@ -389,8 +389,8 @@ export const MoodCheckIn: React.FC<MoodCheckInProps> = ({
   const speakWithCalmFallback = (text: string, seq: number, onDone?: () => void) => {
     speakCalmFallback({
       text,
-      rate: 0.94,
-      pitch: 1.02,
+      rate: 0.9,
+      pitch: 1.05,
       volume: 0.9,
       timerRef: speakTimerRef,
       isCurrent: () => seq === speakSeqRef.current,

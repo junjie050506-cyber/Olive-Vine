@@ -1,7 +1,6 @@
 import React from 'react';
 import { Menu, Phone, X } from 'lucide-react';
 import oliveVineLogoImg from '../../assets/images/olive_vine_logo.png';
-import oliveVineFooterLogoImg from '../../assets/images/olive_vine_logo_footer.png';
 import type { ArticleItem, PageId } from '../../types/site';
 import { ExpandingPillButton } from './ExpandingPillButton';
 
@@ -20,7 +19,7 @@ export const OliveVineLogo: React.FC<OliveVineLogoProps> = ({
     className="inline-flex items-center group focus:outline-none shrink-0 border-0 bg-transparent p-0 cursor-pointer transition-transform duration-200 hover:scale-[1.02]"
   >
     <img
-      src={darkText ? oliveVineLogoImg : oliveVineFooterLogoImg}
+      src={oliveVineLogoImg}
       alt="Olive & Vine Psychological Solutions"
       decoding="async"
       className={`w-auto object-contain bg-transparent ${
@@ -79,9 +78,10 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
         {(
           [
             { id: 'about', label: 'About' },
-            { id: 'services', label: 'Care Plans' },
+            { id: 'services', label: 'Therapy Service' },
             { id: 'approach', label: 'Approach' },
             { id: 'news', label: 'Articles' },
+            { id: 'calm-space', label: 'Calm Space' },
           ] as { id: PageId; label: string }[]
         ).map((item) => {
           const isActive = currentPage === item.id;
@@ -148,9 +148,10 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({
             [
               { id: 'home', label: 'Home' },
               { id: 'about', label: 'About & Vision' },
-              { id: 'services', label: 'Care Plans' },
+              { id: 'services', label: 'Therapy Service' },
               { id: 'approach', label: 'Our Approach' },
               { id: 'news', label: 'Health News & Articles' },
+              { id: 'calm-space', label: 'Calm Space' },
               { id: 'contact', label: 'Book Appointment' },
             ] as { id: PageId; label: string }[]
           ).map((item) => (

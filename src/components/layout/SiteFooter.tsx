@@ -48,7 +48,7 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({
         currentPage === 'about' || (currentPage === 'news' && hasSelectedArticle)
           ? 'max-w-[1260px] mx-auto '
           : ''
-      }relative overflow-hidden w-full bg-[#38472A] text-[#F9F6EB] rounded-[28px] sm:rounded-[34px] p-8 pb-24 sm:p-12 lg:p-14 shadow-[0_24px_60px_rgba(85,107,63,0.2)] border border-[#D4AF5A]/55 ring-1 ring-inset ring-[#E6C57A]/20`}
+      }relative overflow-hidden w-full bg-gradient-to-br from-[#38472A]/58 via-[#425433]/50 to-[#38472A]/46 backdrop-blur-[8px] backdrop-saturate-[1.15] text-[#F9F6EB] rounded-[28px] sm:rounded-[34px] p-8 pb-24 sm:p-12 lg:p-14 shadow-[0_24px_60px_rgba(56,71,42,0.14)] border border-[#D4AF5A]/45 ring-1 ring-inset ring-white/15`}
     >
       <img
         src={footerOliveBranchImg}
@@ -204,8 +204,12 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({
             </button>
             <button
               type="button"
-              onClick={onOpenBreathing}
-              className="block text-left whitespace-nowrap text-white/70 hover:text-white transition-colors cursor-pointer"
+              onClick={() => onNavigate('calm-space')}
+              className={`block text-left whitespace-nowrap transition-colors cursor-pointer ${
+                currentPage === 'calm-space'
+                  ? 'text-white font-semibold'
+                  : 'text-white/70 hover:text-white'
+              }`}
             >
               Calm Space
             </button>

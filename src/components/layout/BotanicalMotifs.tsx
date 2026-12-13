@@ -1,5 +1,4 @@
 import React from 'react';
-import pageWatercolorBackdropImg from '../../assets/images/page_watercolor_filigree_backdrop.jpg';
 import watercolorOliveGoldBranchImg from '../../assets/images/watercolor_olive_gold_branch.png';
 import watercolorDoveImg from '../../assets/images/watercolor_dove.png';
 import watercolorLavenderOliveImg from '../../assets/images/watercolor_lavender_olive.png';
@@ -385,25 +384,27 @@ export const WatercolorCloud: React.FC<WatercolorCloudProps> = () => null;
 /**
  * Full-viewport painterly watercolor lavender & olive floral page canvas backdrop.
  */
-export const PageWatercolorBackdrop: React.FC = () => (
+export const PageWatercolorBackdrop: React.FC<{ src?: string }> = ({
+  src = '/assets/aistudio/image_90c31e44.png',
+}) => (
   <div
     className="pointer-events-none fixed inset-0 z-[1] overflow-hidden select-none transform-gpu"
     style={{ contain: 'strict' }}
     aria-hidden="true"
   >
     <img
-      src={pageWatercolorBackdropImg}
+      src={src}
       alt=""
       decoding="async"
       fetchPriority="high"
-      className="w-full h-full object-cover object-center opacity-[0.86]"
+      className="w-full h-full object-cover object-center opacity-[0.95] blur-[2.5px] scale-[1.03]"
     />
     {/* Subtle center parchment luminizer so scrolled body text and cards stay crystal crisp */}
     <div
       className="absolute inset-0"
       style={{
         background:
-          'radial-gradient(ellipse 72% 72% at 50% 50%, rgba(250, 246, 238, 0.28) 0%, rgba(250, 246, 238, 0.04) 70%, transparent 100%)',
+          'radial-gradient(ellipse 68% 58% at 50% 48%, rgba(250, 246, 238, 0.14) 0%, rgba(250, 246, 238, 0.02) 68%, transparent 100%)',
       }}
     />
   </div>
